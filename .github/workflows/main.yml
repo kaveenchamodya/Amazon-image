@@ -1,0 +1,37 @@
+name: Auto Update Thumbnail JSON
+
+on:
+  schedule:
+    # හැම පැයකටම වරක් run වීමට (විනාඩි 30කට වරක් නම් '*/30 * * * *' දාන්න)
+    - cron: '0 * * * *'
+  workflow_dispatch: # GitHub එකෙන් manual run කරන්න ඕන වුණොත්
+
+permissions:
+  contents: write # Repo එකට auto-commit කරන්න අවසර දීම
+
+jobs:
+  update-json:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run update script
+        run: python update_thumbnails.py
+
+      - name: Commit and push if changed
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add matches.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update thumbnails JSON" && git push)
